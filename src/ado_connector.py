@@ -7,10 +7,11 @@ import json
 class ADOConnector:
     """Connector for Azure DevOps REST API."""
     
-    def __init__(self, organization: str, project: str, pat: str):
+    def __init__(self, organization: str, project: str, pat: str, team: str = ''):
         self.organization = organization
         self.project = project
         self.pat = pat
+        self.team = team
         self.base_url = f"https://dev.azure.com/{organization}"
         self.api_version = "7.1"
         self._setup_auth()
@@ -29,9 +30,13 @@ class ADOConnector:
         """Fetch all work items from the project."""
         try:
             # Use WIQL to get work items
-            wiql_query = {
-                "query": f"SELECT [System.Id] FROM workitems WHERE [System.TeamProject] = '{self.project}'"
-            }
+            query = f"SELECT [System.Id] FROM workitems WHERE [System.TeamProject] = '{self.project}'"
+            
+            # Add team filter if specified (team name matches area path)
+            if self.team:
+                query += f" AND [System.AreaPath] UNDER '{self.project}\\\\{self.team}'"
+            
+            wiql_query = {"query": query}
             
             url = f"{self.base_url}/{self.project}/_apis/wit/wiql?api-version={self.api_version}"
             response = requests.post(url, headers=self.headers, json=wiql_query)

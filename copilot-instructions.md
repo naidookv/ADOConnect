@@ -78,6 +78,14 @@ ADO Connect is a Python tool that syncs Azure DevOps work items and metrics to a
 3. Insert via `insert_project_metrics()` in `database.py`
 4. Export and verify in Power BI
 
+### Filter Work Items by Team
+
+1. Set `ADO_TEAM=TeamName` in `.env` (matches Area Path in ADO)
+2. WIQL query automatically adds: `AND [System.AreaPath] UNDER 'ProjectName\\TeamName'`
+3. Only items under that team path are synced
+4. Leave ADO_TEAM empty to sync all teams
+5. Test: `python main.py --sync` then `python main.py --summary`
+
 ### Debug Issues
 
 - Check `.env` configuration first

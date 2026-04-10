@@ -69,6 +69,7 @@ SYNC_INTERVAL_MINUTES=60
 | ADO_ORGANIZATION | URL: `https://dev.azure.com/{org}/` | `contoso` |
 | ADO_PROJECT | URL or ADO project name | `MyProject` |
 | ADO_PAT | Just created in Step 1 | `phs6a...` (long string) |
+| ADO_TEAM | (Optional) Azure DevOps Area Path / Team | `Backend` or `Frontend` |
 | DB_PATH | Local path for database | `./data/ado_data.db` |
 | SYNC_INTERVAL_MINUTES | How often to sync (optional) | `60` (recommended) |
 
@@ -154,6 +155,37 @@ By Type:
 
 ✓ **Setup Complete!** Your ADO data is now in the local database.
 
+## Optional: Filter by Team
+
+If you want to sync work items from only a specific team:
+
+1. **Find your team's Area Path** in Azure DevOps:
+   - Go to: `https://dev.azure.com/{org}/{project}/_settings/areas`
+   - Find your team in the list (e.g., "Backend", "Frontend")
+   - Copy the exact name
+
+2. **Update .env**:
+   ```
+   ADO_TEAM=Backend
+   ```
+   Or:
+   ```
+   ADO_TEAM=Frontend
+   ```
+
+3. **Re-run sync**:
+   ```powershell
+   python main.py --sync
+   ```
+
+4. **Verify filtered results**:
+   ```powershell
+   python main.py --summary
+   # Should show only items from the specified team
+   ```
+
+**Note**: Leave `ADO_TEAM` empty in .env to sync all teams (default behavior)
+
 ## Common Configuration Issues
 
 ### Issue: "ADO_ORGANIZATION not set in .env"
@@ -231,6 +263,37 @@ python main.py --sync
 python main.py --summary
 ```
 
+### Issue: "Team filter syncs 0 items or too few"
+
+**Cause**: Team name doesn't match Area Path exactly, or team has no items
+
+**Fix**:
+1. Verify team name in Azure DevOps:
+   - Go to: `https://dev.azure.com/{org}/{project}/_settings/areas`
+   - Find exact team name (case-sensitive)
+   - Example: "Backend" not "BACKEND"
+
+2. Update .env with exact case-sensitive name:
+   ```
+   ADO_TEAM=Backend
+   ```
+
+3. Verify team has work items:
+   - Go to: `https://dev.azure.com/{org}/{project}/_workitems?type=All&area={project}\\{team}`
+   - See items listed?
+
+4. Try sync again:
+   ```powershell
+   python main.py --sync
+   python main.py --summary
+   ```
+
+5. Temporarily remove team filter to verify project has items:
+   ```
+   ADO_TEAM=
+   ```
+   Then sync to see total count.
+
 ## Configuration Reference
 
 ### Full .env Template
@@ -247,6 +310,12 @@ ADO_PROJECT=your_project_name
 # Create at https://dev.azure.com/_usersSettings/tokens
 ADO_PAT=your_pat_token_here
 
+# Optional: Filter work items by team
+# Leave empty to sync all teams, or set to your team name
+# Team name must match the Area Path in Azure DevOps
+# Example: ADO_TEAM=Backend or ADO_TEAM=Frontend
+ADO_TEAM=
+
 # Local Database
 # Path to SQLite database file
 DB_PATH=./data/ado_data.db
@@ -262,6 +331,9 @@ The application validates these required variables:
 - `ADO_ORGANIZATION`: Must not be empty
 - `ADO_PROJECT`: Must not be empty
 - `ADO_PAT`: Must not be empty
+
+Optional variables:
+- `ADO_TEAM`: Leave empty for all teams, or set to team name (must match Area Path in ADO)
 - `DB_PATH`: Optional (defaults to ./data/ado_data.db)
 - `SYNC_INTERVAL_MINUTES`: Optional (defaults to 60)
 

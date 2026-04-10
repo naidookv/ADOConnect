@@ -12,6 +12,7 @@ class Config:
     ADO_ORGANIZATION = os.getenv('ADO_ORGANIZATION', '')
     ADO_PROJECT = os.getenv('ADO_PROJECT', '')
     ADO_PAT = os.getenv('ADO_PAT', '')
+    ADO_TEAM = os.getenv('ADO_TEAM', '')  # Optional: filter by team/area path
     ADO_BASE_URL = f"https://dev.azure.com/{ADO_ORGANIZATION}"
     
     # Database

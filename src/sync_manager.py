@@ -27,7 +27,8 @@ class SyncManager:
             self.ado = ADOConnector(
                 self.config.ADO_ORGANIZATION,
                 self.config.ADO_PROJECT,
-                self.config.ADO_PAT
+                self.config.ADO_PAT,
+                self.config.ADO_TEAM
             )
             
             if not self.ado.test_connection():
